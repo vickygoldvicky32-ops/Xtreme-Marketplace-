@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Xtreme Marketplace | Buy & Sell + Admin Controls</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: white;          /* white background */
+      color: #6a0dad;            /* all text purple (fallback) */
+      padding: 28px 24px;
+    }
+
+    /* enforce purple text on most elements */
+    body, button, input, select, textarea, .product-card, .sell-panel, .admin-console, .top-bar, .user-section, .current-user-name {
+      color: #6a0dad;
+    }
+
+    /* override placeholder color */
+    ::placeholder {
+      color: #b07dd1;
+      opacity: 1;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .top-bar {
+      background: white;
+      border-radius: 2rem;
+      padding: 1rem 2rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 5px 14px rgba(106,13,173,0.08);
+      border: 1px solid #e9d5ff;
+    }
+
+    /* RAINBOW TITLE */
+    .rainbow-text {
+      background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+      background-size: 200% auto;
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      font-weight: 800;
+      font-size: 1.9rem;
+      animation: shimmer 3s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .logo h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+    }
+
+    .user-section, .current-user-name, .sell-panel, .product-card, .admin-console {
+      background: white;
+    }
+
+    .user-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #faf5ff;
+      padding: 0.4rem 1.2rem;
+      border-radius: 3rem;
+      border: 1px solid #e9d5ff;
+    }
+
+    .current-user-name {
+      background: #f3eaff;
+      padding: 0.3rem 1rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #6a0dad;
+    }
+
+    .suspended-badge {
+      background: #dc2626;
+      color: white;
+      font-size: 0.7rem;
+      border-radius: 40px;
+      padding: 2px 8px;
+    }
+
+    button, input, select, textarea {
+      border-radius: 2rem;
+      border: 1px solid #d9bfff;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      background: white;
+      color: #6a0dad;
+    }
+
+    button {
+      background: #6a0dad;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      border: none;
+    }
+    button:hover:not(:disabled) {
+      background: #4a067a;
+      transform: scale(0.97);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #6a0dad;
+      color: #6a0dad;
+    }
+    .admin-btn {
+      background: #2c3e66;
+      color: white;
+    }
+
+    .marketplace-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 30px;
+    }
+
+    .products-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      border: 1px solid #f0e5ff;
+      transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(106,13,173,0.05);
+      color: #6a0dad;
+    }
+
+    .product-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #6a0dad;
+    }
+
+    .seller-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      margin: 8px 0;
+      flex-wrap: wrap;
+      color: #6a0dad;
+    }
+
+    /* BLUE VERIFIED BADGE (as requested) */
+    .verified-badge {
+      color: white;
+      background: #1e88e5;
+      border-radius: 40px;
+      padding: 2px 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .verified-badge i {
+      color: white;
+    }
+
+    .suspended-seller-badge {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 40px;
+      padding: 2px 10px;
+      font-size: 0.7rem;
+    }
+
+    .product-price {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #6a0dad;
+      margin: 12px 0 6px;
+    }
+
+    .stock {
+      font-size: 0.75rem;
+      color: #8a5fb0;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-buy {
+      background: #6a0dad;
+      flex: 1;
+    }
+    .btn-delete {
+      background: #c2412c;
+    }
+
+    .sell-panel {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid #f0e5ff;
+      position: sticky;
+      top: 20px;
+      color: #6a0dad;
+    }
+
+    .form-group label {
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #6a0dad;
+    }
+
+    .admin-console {
+      margin-top: 2rem;
+      background: #fffbf0;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      border: 1px solid #ffe6b3;
+      color: #6a0dad;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .user-list-admin {
+      margin-top: 12px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .admin-user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0e2c0;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .user-info-admin {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .warning-count {
+      background: #f59e0b;
+      color: white;
+      border-radius: 30px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .admin-actions button {
+      padding: 4px 10px;
+      font-size: 0.7rem;
+    }
+
+    .btn-warn {
+      background: #f97316;
+    }
+    .btn-suspend {
+      background: #dc2626;
+    }
+    .btn-unsuspend {
+      background: #10b981;
+    }
+    .btn-delete-user {
+      background: #7f1a1a;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #4a067a;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 40px;
+      z-index: 1000;
+      font-size: 0.9rem;
+      animation: fadeUp 0.2s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    hr { margin: 12px 0; }
+    i { margin-right: 4px; }
+    .warning-icon {
+      color: #f97316;
+    }
+    /* purple text for headings */
+    h1, h2, h3, h4, p, span, div {
+      color: #6a0dad;
+    }
+    a, i {
+      color: inherit;
+    }
+    input, textarea {
+      background: #fefbff;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <div class="logo">
+      <h1><span class="rainbow-text">Xtreme Marketplace</span></h1>
+      <p style="font-size: 0.7rem; color:#8a5fb0;">buy & sell · admin: suspend / warn / delete</p>
+    </div>
+    <div class="user-section">
+      <div><i class="fas fa-user-circle"></i> You:</div>
+      <div class="current-user-name" id="currentUserNameDisplay"></div>
+      <input type="text" id="usernameInput" placeholder="username" value="Alice" style="width: 110px;">
+      <button id="setUserBtn"><i class="fas fa-exchange-alt"></i> Switch</button>
+      <button id="adminLoginBtn" class="admin-btn"><i class="fas fa-shield-alt"></i> Admin</button>
+    </div>
+  </div>
+
+  <div class="marketplace-grid">
+    <div>
+      <h2><i class="fas fa-tags"></i> Marketplace</h2>
+      <div id="productsContainer" class="products-list"></div>
+    </div>
+    <div>
+      <div class="sell-panel">
+        <h3><i class="fas fa-plus-circle"></i> Sell an item</h3>
+        <div id="sellWarningMsg" style="color:#b91c1c; font-size:0.8rem; margin-bottom:8px;"></div>
+        <div class="form-group">
+          <label>Product name</label>
+          <input type="text" id="prodTitle" placeholder="e.g. Vintage guitar">
+        </div>
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input type="number" id="prodPrice" placeholder="49.99">
+        </div>
+        <div class="form-group">
+          <label>Stock quantity</label>
+          <input type="number" id="prodStock" placeholder="5">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea rows="2" id="prodDesc" placeholder="Condition, details..."></textarea>
+        </div>
+        <button id="listProductBtn" style="width: 100%;"><i class="fas fa-cloud-upload-alt"></i> List for sale</button>
+      </div>
+
+      <div id="adminConsolePanel" style="display: none;" class="admin-console">
+        <div class="admin-header">
+          <h4><i class="fas fa-gavel"></i> Admin Panel | User Management</h4>
+          <button id="closeAdminBtn" class="btn-outline" style="background:transparent;">✕</button>
+        </div>
+        <p><i class="fas fa-check-circle" style="color:#1e88e5;"></i> Blue verified badge &nbsp;|&nbsp; <i class="fas fa-ban"></i> Suspend/Unsuspend &nbsp;|&nbsp; <i class="fas fa-exclamation-triangle"></i> Warn &nbsp;|&nbsp; <i class="fas fa-trash"></i> Delete</p>
+        <div id="adminUserList" class="user-list-admin"></div>
+        <button id="adminLogoutBtn" style="margin-top: 12px; background:#4b5563; width:100%;">Exit Admin Mode</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- DATA ----------
+  let users = [
+    { id: "u1", name: "Alice", verified: false, suspended: false, warnings: [] },
+    { id: "u2", name: "Bob", verified: true, suspended: false, warnings: [] },
+    { id: "u3", name: "Charlie", verified: false, suspended: false, warnings: [] },
+  ];
+
+  let products = [
+    { id: "p1", sellerId: "u1", title: "Vintage Polaroid Camera", price: 89, stock: 2, description: "Works perfectly, retro look" },
+    { id: "p2", sellerId: "u2", title: "Wireless Noise Cancelling Headphones", price: 45, stock: 5, description: "Like new, 20h battery" },
+    { id: "p3", sellerId: "u2", title: "Mechanical Keyboard", price: 120, stock: 1, description: "RGB, tactile switches" },
+    { id: "p4", sellerId: "u3", title: "Handmade Ceramic Mug", price: 18, stock: 8, description: "Unique pottery" },
+  ];
+
+  let currentUserId = "u1";
+  let isAdminMode = false;
+  const ADMIN_PASSWORD = "admin123";
+
+  // Helper functions
+  function getUserById(uid) { return users.find(u => u.id === uid) || null; }
+  function getUserByName(name) { return users.find(u => u.name.toLowerCase() === name.toLowerCase()); }
+
+  function addUser(name) {
+    let existing = getUserByName(name);
+    if (existing) return existing;
+    const newId = "u" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const newUser = { id: newId, name: name, verified: false, suspended: false, warnings: [] };
+    users.push(newUser);
+    return newUser;
+  }
+
+  function setCurrentUserByName(username) {
+    if (!username.trim()) return false;
+    let user = getUserByName(username);
+    if (!user) user = addUser(username);
+    currentUserId = user.id;
+    renderAll();
+    showToast(`Logged in as ${user.name} ${user.suspended ? '⛔ (SUSPENDED)' : ''}`);
+    return true;
+  }
+
+  // Admin actions
+  function setUserVerified(userId, status) {
+    const user = getUserById(userId);
+    if (user) { user.verified = status; renderAll(); showToast(`✅ ${user.name} verification: ${status ? "VERIFIED (blue badge)" : "unverified"}`); }
+  }
+
+  function warnUser(userId) {
+    const user = getUserById(userId);
+    if (user) {
+      user.warnings.push({ date: new Date().toLocaleString(), reason: "Admin warning" });
+      showToast(`⚠️ Warning issued to ${user.name}. Total warnings: ${user.warnings.length}`);
+      renderAll();
+    }
+  }
+
+  function suspendUser(userId) {
+    const user = getUserById(userId);
+    if (user && !user.suspended) {
+      user.suspended = true;
+      showToast(`🚫 ${user.name} has been SUSPENDED. They cannot list or buy.`);
+      renderAll();
+    }
+  }
+
+  function unsuspendUser(userId) {
+    const user = getUserById(userId);
+    if (user && user.suspended) {
+      user.suspended = false;
+      showToast(`✅ ${user.name} has been UNSUSPENDED.`);
+      renderAll();
+    }
+  }
+
+  function deleteUser(userId) {
+    const user = getUserById(userId);
+    if (!user) return;
+    if (confirm(`⚠️ Permanently delete user "${user.name}"? Their products will also be removed.`)) {
+      // remove user's products
+      products = products.filter(p => p.sellerId !== userId);
+      // remove user from users array
+      users = users.filter(u => u.id !== userId);
+      if (currentUserId === userId) {
+        if (users.length > 0) currentUserId = users[0].id;
+        else {
+          const fallback = addUser("Guest");
+          currentUserId = fallback.id;
+        }
+        showToast(`User deleted. You are now logged in as ${getUserById(currentUserId)?.name}`);
+      }
+      renderAll();
+      showToast(`🗑️ User ${user.name} and all listings deleted.`);
+    }
+  }
+
+  // Product actions
+  function addProduct(title, price, stock, desc) {
+    const currentUser = getUserById(currentUserId);
+    if (currentUser.suspended) {
+      showToast("⛔ Your account is suspended. You cannot list products.", true);
+      return false;
+    }
+    if (!title.trim() || price <= 0 || stock < 0) {
+      showToast("Invalid product details (price >0, title required)", true);
+      return false;
+    }
+    const newId = "prod_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    products.push({
+      id: newId,
+      sellerId: currentUserId,
+      title: title.trim(),
+      price: parseFloat(price),
+      stock: parseInt(stock),
+      description: desc.trim() || "No description",
+    });
+    renderAll();
+    showToast("✅ Product listed for sale!");
+    return true;
+  }
+
+  function deleteProduct(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    if (product.sellerId !== currentUserId && !isAdminMode) {
+      showToast("You can only delete your own products", true);
+      return;
+    }
+    products = products.filter(p => p.id !== productId);
+    renderAll();
+    showToast("Product removed.");
+  }
+
+  function buyProduct(productId) {
+    const currentUser = getUserById(currentUserId);
+    if (currentUser.suspended) {
+      showToast("⛔ Your account is suspended. You cannot make purchases.", true);
+      return;
+    }
+    const product = products.find(p => p.id === productId);
+    if (!product) { showToast("Product not found", true); return; }
+    const seller = getUserById(product.sellerId);
+    if (seller && seller.suspended) {
+      showToast("❌ This seller is suspended. Purchase disabled.", true);
+      return;
+    }
+    if (product.stock <= 0) { showToast("Out of stock 😞", true); return; }
+    product.stock -= 1;
+    showToast(`🎉 You bought ${product.title} for $${product.price}.`);
+    renderAll();
+    if (product.stock === 0) showToast(`⚠️ ${product.title} is now out of stock.`);
+  }
+
+  // Render products (hide products from suspended sellers)
+  function renderProducts() {
+    const container = document.getElementById("productsContainer");
+    if (!container) return;
+    const activeProducts = products.filter(p => {
+      const seller = getUserById(p.sellerId);
+      return seller && !seller.suspended;
+    });
+    if (activeProducts.length === 0) {
+      container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#6a0dad;">✨ No active listings. Be the first to sell!</div>`;
+      return;
+    }
+    container.innerHTML = activeProducts.map(product => {
+      const seller = getUserById(product.sellerId);
+      const sellerName = seller ? seller.name : "Unknown";
+      const isVerified = seller ? seller.verified : false;
+      const isOwner = (currentUserId === product.sellerId);
+      const disabledBuy = product.stock <= 0;
+      return `
+        <div class="product-card">
+          <div class="product-title">${escapeHtml(product.title)}</div>
+          <div class="seller-info">
+            <i class="fas fa-user"></i> ${escapeHtml(sellerName)}
+            ${isVerified ? `<span class="verified-badge"><i class="fas fa-check-circle"></i> Verified Seller</span>` : ''}
+          </div>
+          <div class="product-price">$${product.price.toFixed(2)}</div>
+          <div class="stock"><i class="fas fa-boxes"></i> Stock: ${product.stock}</div>
+          <div class="product-desc" style="font-size:0.8rem; color:#8a5fb0;">${escapeHtml(product.description)}</div>
+          <div class="card-actions">
+            <button class="btn-buy" ${disabledBuy ? 'disabled style="opacity:0.5;"' : ''} onclick="window.buyProduct('${product.id}')">
+              <i class="fas fa-shopping-cart"></i> Buy
+            </button>
+            ${isOwner ? `<button class="btn-delete" onclick="window.deleteProduct('${product.id}')"><i class="fas fa-trash-alt"></i> Delete</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAdminUserList() {
+    const adminDiv = document.getElementById("adminUserList");
+    if (!adminDiv) return;
+    adminDiv.innerHTML = users.map(user => {
+      const warningCount = user.warnings.length;
+      return `
+        <div class="admin-user-row">
+          <div class="user-info-admin">
+            <strong>${escapeHtml(user.name)}</strong>
+            ${user.verified ? '<span style="color:#1e88e5;"><i class="fas fa-check-circle"></i> blue badge</span>' : ''}
+            ${user.suspended ? '<span style="color:#dc2626;"><i class="fas fa-ban"></i> suspended</span>' : ''}
+            ${warningCount > 0 ? `<span class="warning-count"><i class="fas fa-exclamation-triangle"></i> ${warningCount} warn</span>` : ''}
+          </div>
+          <div class="admin-actions">
+            <button class="btn-warn" onclick="window.warnUser('${user.id}')"><i class="fas fa-exclamation"></i> Warn</button>
+            ${!user.suspended ? `<button class="btn-suspend" onclick="window.suspendUser('${user.id}')"><i class="fas fa-ban"></i> Suspend</button>` : 
+                                `<button class="btn-unsuspend" onclick="window.unsuspendUser('${user.id}')"><i class="fas fa-undo-alt"></i> Unsuspend</button>`}
+            <button class="btn-delete-user" onclick="window.deleteUser('${user.id}')"><i class="fas fa-trash"></i> Delete</button>
+            <button onclick="window.toggleVerify('${user.id}', ${!user.verified})" style="background:#1e88e5; font-size:0.7rem;">${user.verified ? 'Revoke ✓' : 'Grant ✓'}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderCurrentUserStatus() {
+    const user = getUserById(currentUserId);
+    const span = document.getElementById("currentUserNameDisplay");
+    if (span && user) {
+      span.innerHTML = `${escapeHtml(user.name)} ${user.verified ? '<i class="fas fa-check-circle" style="color:#1e88e5;"></i>' : ''} ${user.suspended ? '<span class="suspended-badge"><i class="fas fa-ban"></i> Suspended</span>' : ''}`;
+    }
+    const sellWarning = document.getElementById("sellWarningMsg");
+    if (sellWarning) {
+      if (user && user.suspended) sellWarning.innerHTML = '<i class="fas fa-ban"></i> ⚠️ Account suspended: you cannot list new products.';
+      else sellWarning.innerHTML = '';
+    }
+  }
+
+  function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+  function showToast(msg, isError = false) {
+    let old = document.querySelector(".toast-msg");
+    if (old) old.remove();
+    const div = document.createElement("div");
+    div.className = "toast-msg";
+    div.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-bell'}"></i> ${msg}`;
+    div.style.background = isError ? "#b91c1c" : "#4a067a";
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 2800);
+  }
+
+  function renderAll() {
+    renderProducts();
+    renderCurrentUserStatus();
+    if (isAdminMode) {
+      const panel = document.getElementById("adminConsolePanel");
+      if (panel) panel.style.display = "block";
+      renderAdminUserList();
+    } else {
+      const panel = document.getElementById("adminConsolePanel");
+      if (panel) panel.style.display = "none";
+    }
+  }
+
+  // Admin login / logout
+  function promptAdminLogin() {
+    const pwd = prompt("🔐 Admin password:");
+    if (pwd === ADMIN_PASSWORD) {
+      isAdminMode = true;
+      renderAll();
+      showToast("Admin mode ACTIVE. You can now manage users (suspend, warn, delete, verify).");
+    } else if (pwd !== null) showToast("Wrong password", true);
+  }
+  function adminLogout() { isAdminMode = false; renderAll(); showToast("Admin mode deactivated"); }
+
+  // Expose globals for inline handlers
+  window.buyProduct = buyProduct;
+  window.deleteProduct = deleteProduct;
+  window.toggleVerify = setUserVerified;
+  window.warnUser = warnUser;
+  window.suspendUser = suspendUser;
+  window.unsuspendUser = unsuspendUser;
+  window.deleteUser = deleteUser;
+
+  // Event listeners
+  document.getElementById("setUserBtn")?.addEventListener("click", () => {
+    const name = document.getElementById("usernameInput")?.value.trim();
+    if (name) setCurrentUserByName(name);
+    else showToast("Enter a username", true);
+  });
+  document.getElementById("adminLoginBtn")?.addEventListener("click", () => {
+    if (isAdminMode) showToast("Already in admin mode", true);
+    else promptAdminLogin();
+  });
+  document.getElementById("closeAdminBtn")?.addEventListener("click", adminLogout);
+  document.getElementById("adminLogoutBtn")?.addEventListener("click", adminLogout);
+  document.getElementById("listProductBtn")?.addEventListener("click", () => {
+    const title = document.getElementById("prodTitle")?.value;
+    const price = parseFloat(document.getElementById("prodPrice")?.value);
+    const stock = parseInt(document.getElementById("prodStock")?.value);
+    const desc = document.getElementById("prodDesc")?.value;
+    if (!title) return showToast("Product name required", true);
+    if (isNaN(price) || price <= 0) return showToast("Valid price > 0", true);
+    if (isNaN(stock) || stock < 0) return showToast("Stock must be 0 or more", true);
+    addProduct(title, price, stock, desc);
+    document.getElementById("prodTitle").value = '';
+    document.getElementById("prodPrice").value = '';
+    document.getElementById("prodStock").value = '';
+    document.getElementById("prodDesc").value = '';
+  });
+
+  // initialize
+  setCurrentUserByName("Alice");
+  renderAll();
+</script>
+</body>
+</html>
